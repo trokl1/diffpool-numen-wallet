@@ -17,7 +17,7 @@ try{
  function valid(raw){
   for(const candidate of [raw,...(()=>{try{return [f.api.registry.createType('Bytes',raw).toHex()];}catch{return [];}})()]){
    try{const tx=f.api.tx(candidate);if(!tx.isSigned)continue;
-    const payload=f.api.registry.createType('ExtrinsicPayload',{method:tx.method.toHex(),era:tx.era,nonce:tx.nonce,tip:tx.tip,blockHash:hash,genesisHash:NETWORK.genesis,specVersion:10000,transactionVersion:1,mode:0,metadataHash:null},{version:4});
+    const payload=f.api.registry.createType('ExtrinsicPayload',{method:tx.method.toHex(),era:tx.era,nonce:tx.nonce,tip:tx.tip,blockHash:hash,genesisHash:NETWORK.genesis,specVersion:f.api.runtimeVersion.specVersion.toNumber(),transactionVersion:1,mode:0,metadataHash:null},{version:4});
     if(signatureVerify(payload.toU8a({method:true}),tx.signature.toU8a(),tx.signer.toString()).isValid)return true;
    }catch{}
   }return false;

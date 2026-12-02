@@ -16,7 +16,7 @@ try{
      feeQueries++;const tx=f.api.tx(params[1]);
      assert.equal(tx.method.section,'identity');assert.equal(tx.method.method,'setIdentity');
      const anchor=await f.request(endpoint,'chain_getBlockHash',[]);
-     const payload=f.api.registry.createType('ExtrinsicPayload',{method:tx.method.toHex(),era:tx.era,nonce:tx.nonce,tip:tx.tip,blockHash:anchor,genesisHash:NETWORK.genesis,specVersion:10000,transactionVersion:1,mode:0,metadataHash:null},{version:4});
+     const payload=f.api.registry.createType('ExtrinsicPayload',{method:tx.method.toHex(),era:tx.era,nonce:tx.nonce,tip:tx.tip,blockHash:anchor,genesisHash:NETWORK.genesis,specVersion:f.api.runtimeVersion.specVersion.toNumber(),transactionVersion:1,mode:0,metadataHash:null},{version:4});
      const bytes=payload.toU8a({method:true});assert.equal(signatureVerify(bytes.length>256?blake2AsU8a(bytes):bytes,tx.signature.toU8a(),tx.signer.toString()).isValid,false,'fee RPC must never receive valid signatures');
      if(expensive)return f.api.createType('RuntimeDispatchInfo',{weight:{refTime:1000,proofSize:0},class:'Normal',partialFee:'1000000000000000000'}).toHex();
    }

@@ -6,7 +6,13 @@ Start with a small amount and keep an offline backup of every account's recovery
 phrase or original secret seed. Never use the public test keys in this repository.
 
 Download the signed Android APK from [GitHub Releases](https://github.com/trokl1/diffpool-numen-wallet/releases).
-The current release is [0.5.3 beta](https://github.com/trokl1/diffpool-numen-wallet/releases/tag/v0.5.3).
+The current release is [0.5.4 beta](https://github.com/trokl1/diffpool-numen-wallet/releases/tag/v0.5.4).
+
+**0.5.4 restores signing on NUMEN runtime 10300.** It reviews the new metadata and
+signed extensions, preserves strict signing protection, and separates Identity
+compatibility errors from balance refresh. See [the runtime review](RUNTIME-10300.md).
+Install the APK over the existing app; do not uninstall or re-import your wallets.
+The application ID and signing certificate are unchanged; versionCode is 11.
 Release assets include SHA-256 checksums; source archives are generated from the release tag.
 
 **0.5.3 includes public Identity profiles, optional donations and large-balance layout fixes,
@@ -135,9 +141,9 @@ device backups or real transaction secrets into GitHub issues or pull requests.
 - Fee estimation sends only a fake, invalid signature. A real signed extrinsic
   stays local until the pending journal has been durably saved. A timeout after
   that point remains an unknown transaction, never an automatic retry.
-- Signing requires the reviewed NUMEN `specVersion=10000`, transaction version 1,
+- Signing requires the reviewed NUMEN `specVersion=10300`, transaction version 1,
   metadata v16 BLAKE2b-256 fingerprint
-  `00512c77d428dd9d941262d93a7407036f7144584a4d2b8bb82899b093468ccc`
+  `321552f25f593083fd6057fd2278c00766ab985690631041613db5fc40e5de7c`
   and the exact signed-extension sequence. The transfer call is also checked
   against independently encoded SCALE bytes (`Balances=3`, `transfer_keep_alive=3`,
   `MultiAddress::Id`, exact u128 amount). Unknown metadata/runtime blocks sending;
@@ -153,9 +159,9 @@ device backups or real transaction secrets into GitHub issues or pull requests.
   and pending-nonce guard. No registrar judgement, sub-account management or
   `clear_identity` transaction is implemented. Empty fields clear their values,
   but do not remove the registration or release its entire basic deposit.
-- The fingerprint was compared on 2026-10-24 between the official HTTPS RPC and
+- The fingerprint was compared on 2026-12-03 between the official HTTPS RPC and
   an independently operated DiffPool node. Runtime types/version/extensions were
-  checked against [the official runtime source](https://github.com/numen-network/numen/blob/runtime-v10000/runtime/src/lib.rs).
+  checked against [the official runtime source](https://github.com/numen-network/numen/blob/runtime-v10300/runtime/src/lib.rs).
   To update the allowlist, review the new runtime and call encoding, compare two
   independent nodes, rerun hostile-metadata and signature tests, then ship an app
   update. This fingerprint is NOT the protocol's merkleized CheckMetadataHash;

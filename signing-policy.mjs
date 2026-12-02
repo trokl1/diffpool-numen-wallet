@@ -4,19 +4,25 @@ import { compactToU8a, u8aConcat, u8aToHex } from '@polkadot/util';
 import { validateRecipient } from './core.mjs';
 
 // Release-time trust anchor, NOT learned from the user's selected RPC.
-// NUMEN runtime-v10000; see README.md for provenance and update procedure.
+// NUMEN runtime-v10300; see the release's RUNTIME-10300.md for review/provenance.
+// Both additions encode no extra or implicit bytes for native signed v4 calls.
+// EthSetOrigin's internal bool is #[codec(skip)], default=false for native calls.
+const emptyExtension = Object.freeze({extrinsic:Object.freeze({}),payload:Object.freeze({})});
+export const REVIEWED_EXTENSIONS = Object.freeze({AuthorizeCall:emptyExtension,EthSetOrigin:emptyExtension});
 export const SIGNING_POLICY = Object.freeze({
-  specName:'numen-runtime', specVersion:10000, transactionVersion:1,
+  specName:'numen-runtime', specVersion:10300, transactionVersion:1,
   metadataVersion:16,
-  metadataHash:'0x00512c77d428dd9d941262d93a7407036f7144584a4d2b8bb82899b093468ccc',
-  extensions:Object.freeze(['CheckNonZeroSender','CheckSpecVersion','CheckTxVersion','CheckGenesis','CheckMortality','CheckNonce','CheckWeight','ChargeTransactionPayment','CheckMetadataHash','WeightReclaim']),
+  metadataHash:'0x321552f25f593083fd6057fd2278c00766ab985690631041613db5fc40e5de7c',
+  extensions:Object.freeze(['AuthorizeCall','CheckNonZeroSender','CheckSpecVersion','CheckTxVersion','CheckGenesis','CheckMortality','CheckNonce','CheckWeight','ChargeTransactionPayment','CheckMetadataHash','EthSetOrigin','WeightReclaim']),
 });
-export function assertSigningPolicy(api) {
+export function assertSigningPolicy(api,operation='signing') {
   const p=SIGNING_POLICY,r=api.runtimeVersion;
   if(r.specName.toString()!==p.specName||r.specVersion.toNumber()!==p.specVersion||r.transactionVersion.toNumber()!==p.transactionVersion||
     api.extrinsicVersion!==4||api.runtimeMetadata.version!==p.metadataVersion||blake2AsHex(api.runtimeMetadata.toU8a())!==p.metadataHash||
     JSON.stringify(api.registry.signedExtensions)!==JSON.stringify(p.extensions))
-    throw Error(t('Непроверенный runtime или metadata RPC. Отправка заблокирована: требуется проверенное обновление кошелька.'));
+    throw Error(operation==='identity'
+      ? t('Профиль Identity недоступен: версия сети ещё не проверена этим кошельком. Требуется обновление приложения.')
+      : t('Непроверенный runtime или metadata RPC. Отправка заблокирована: требуется проверенное обновление кошелька.'));
 }
 export function expectedTransferCall(recipient,amount) {
   validateRecipient(recipient);

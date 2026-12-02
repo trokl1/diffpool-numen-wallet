@@ -277,7 +277,7 @@ async function refresh(){
   if(!journalError&&journal.some(e=>['unknown','submitted'].includes(e.status))){
     try{const updated=await getChain().reconcile(journal,address);alive(s,v);await persistJournal(writeHistory(updated));journal=updated;}catch(e){errors.push(t('Отправки: ')+e.message);}
   }
-  alive(s,v);home();message(errors.length?errors.join(' ')+t(' Последние сохранённые данные оставлены.'):t('Баланс проверен. Входящие и журнал отправок обновлены.'),!!errors.length);
+  alive(s,v);home();message(errors.length?errors.join(' ')+t(' Не удалось обновить некоторые данные. Сохранённые значения оставлены только для разделов с ошибкой.'):t('Баланс проверен. Входящие и журнал отправок обновлены.'),!!errors.length);
   }finally{if(refreshing===run)refreshing=null;}
 }
 function historyRows(limit=500){

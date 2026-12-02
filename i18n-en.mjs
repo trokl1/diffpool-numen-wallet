@@ -1,6 +1,8 @@
 // Only application-owned static text is translated. Never translate interpolated
 // addresses, wallet/contact names, keys, RPC data or transaction amounts.
 export const EN = Object.freeze({
+  'Профиль Identity недоступен: версия сети ещё не проверена этим кошельком. Требуется обновление приложения.': 'Identity profile unavailable: this network version has not yet been reviewed for this wallet. An app update is required.',
+  'Не удалось обновить некоторые данные. Сохранённые значения оставлены только для разделов с ошибкой.': 'Some data could not be refreshed. Cached values were kept only for the affected sections.',
   'Пароль для этой операции': 'Password for this operation',
   'Профиль Identity изменился. Загрузите его заново, чтобы не затереть чужие изменения.': 'The Identity profile changed. Reload it to avoid overwriting changes made elsewhere.',
   'Поля Identity не изменились.': 'Identity fields have not changed.',

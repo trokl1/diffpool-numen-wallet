@@ -5,6 +5,7 @@ import { initCrypto,deriveAccount,UNIT } from '../core.mjs';
 import { signatureVerify,blake2AsU8a } from '@polkadot/util-crypto';
 import assert from 'node:assert/strict';
 import {emptyIdentity,identityArgs,identityDeposit,assertIdentityCall} from '../identity.mjs';
+import {REVIEWED_EXTENSIONS,assertSigningPolicy} from '../signing-policy.mjs';
 export const PUBLIC_SEED='bottom drive obey lake curtain smoke basket hold race lonely fit walk';
 export const PASSWORD='public-test-password';
 export async function fixture(){
@@ -16,7 +17,8 @@ export async function fixture(){
     if(method==='state_getMetadata'||method==='state_call')metadata.set(JSON.stringify([method,params]),result);
     return result;
   };
-  const api=await ApiPromise.create({provider,noInitWarn:true});
+  const api=await ApiPromise.create({provider,signedExtensions:REVIEWED_EXTENSIONS,noInitWarn:true});
+  try{assertSigningPolicy(api);}catch(e){await api.disconnect();throw e;}
   const [hash,runtime,methods,health]=await Promise.all([original('chain_getBlockHash',[]),original('state_getRuntimeVersion',[]),original('rpc_methods',[]),original('system_health',[])]);
   const header=await original('chain_getHeader',[hash]);
   const alice=deriveAccount(PUBLIC_SEED),bob=deriveAccount(PUBLIC_SEED,'//1');

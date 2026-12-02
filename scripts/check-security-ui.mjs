@@ -16,7 +16,7 @@ const rawSeed=Buffer.from(mnemonicToMiniSecret(PUBLIC_SEED)).toString('hex'),has
 function checkFee(raw){
  const candidates=[raw];try{candidates.push(f.api.registry.createType('Bytes',raw).toHex());}catch{}
  for(const bytes of candidates){try{const tx=f.api.tx(bytes);if(!tx.isSigned)continue;
-  const p=f.api.registry.createType('ExtrinsicPayload',{method:tx.method.toHex(),era:tx.era,nonce:tx.nonce,tip:tx.tip,blockHash:hash,genesisHash:NETWORK.genesis,specVersion:10000,transactionVersion:1,mode:0,metadataHash:null},{version:4});
+  const p=f.api.registry.createType('ExtrinsicPayload',{method:tx.method.toHex(),era:tx.era,nonce:tx.nonce,tip:tx.tip,blockHash:hash,genesisHash:NETWORK.genesis,specVersion:f.api.runtimeVersion.specVersion.toNumber(),transactionVersion:1,mode:0,metadataHash:null},{version:4});
   if(signatureVerify(p.toU8a({method:true}),tx.signature.toU8a(),tx.signer.toString()).isValid)validFeeQueries++;
  }catch{}}
 }

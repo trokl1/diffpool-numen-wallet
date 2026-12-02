@@ -2,10 +2,9 @@ import {t} from './i18n.mjs';
 import { ApiPromise, HttpProvider } from '@polkadot/api';
 import { NETWORK, validateEndpoint, validateRpc } from './config.mjs';
 import { validateRecipient, parseAmount, spendable, intentHash } from './core.mjs';
-import { assertSigningPolicy,assertTransferCall } from './signing-policy.mjs';
+import { assertSigningPolicy,assertTransferCall,REVIEWED_EXTENSIONS } from './signing-policy.mjs';
 import {validateIdentity,identityHex,identityArgs,identityDeposit,assertIdentityCall,decodeIdentity} from './identity.mjs';
 
-export const KNOWN_EXTENSIONS = new Set(['CheckNonZeroSender','CheckSpecVersion','CheckTxVersion','CheckGenesis','CheckMortality','CheckNonce','CheckWeight','ChargeTransactionPayment','CheckMetadataHash','WeightReclaim']);
 export function assertNetwork(genesis, properties) {
   const scalar = v => Array.isArray(v) ? v.length === 1 ? v[0] : undefined : v;
   if (genesis !== NETWORK.genesis || Number(scalar(properties.ss58Format)) !== NETWORK.ss58 || Number(scalar(properties.tokenDecimals)) !== NETWORK.decimals || scalar(properties.tokenSymbol) !== NETWORK.symbol)
@@ -30,7 +29,7 @@ export class Chain {
     const provider = new HttpProvider(this.endpoint,{},0,0);
     provider.send = (method,params) => this.rpc(method,params);
     provider.clone = () => { throw Error('Provider clone is disabled.'); };
-    const api = new ApiPromise({provider, noInitWarn:true, throwOnConnect:true});
+    const api = new ApiPromise({provider, signedExtensions:REVIEWED_EXTENSIONS, noInitWarn:true, throwOnConnect:true});
     api.on('error',()=>{});
     try {
       await api.isReadyOrError;
@@ -41,7 +40,7 @@ export class Chain {
   }
   async close() { this.closed=true;if(this.api){await this.api.disconnect();this.api=null;} }
   async identity(address,hash=null){
-    validateRecipient(address);const api=await this.connect();assertSigningPolicy(api);
+    validateRecipient(address);const api=await this.connect();assertSigningPolicy(api,'identity');
     const at=hash||await this.rpc('chain_getFinalizedHead');
     const [registration,header]=await Promise.all([api.query.identity.identityOf.at(at,address),this.rpc('chain_getHeader',[at])]);
     return {...decodeIdentity(registration),address,hash:at,height:Number(BigInt(header.number)),updatedAt:Date.now()};
